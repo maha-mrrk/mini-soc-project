@@ -221,3 +221,52 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+# Environment variables and secrets
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials/
+
+# Virtual machines - never commit VM disks or snapshots
+*.vdi
+*.vmdk
+*.vhd
+*.vhdx
+*.qcow2
+*.ova
+*.ovf
+*.vbox-prev
+*.vmx
+*.vmsd
+*.vmsn
+*.nvram
+*.vbox
+
+# SOC infrastructure runtime data
+wazuh-data/
+elasticsearch-data/
+opensearch-data/
+suricata-logs/
+zeek-logs/
+
+# Generated data and temporary exports
+*.tmp
+*.bak
+*.dump
+*.pcap
+*.pcapng
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local IDE settings
+.vscode/
+.idea/
