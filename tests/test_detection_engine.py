@@ -1,6 +1,8 @@
 
 from mini_soc.models.event import SecurityEvent
 from mini_soc.detection.engine import DetectionEngine
+from mini_soc.threat_intel.ioc_store import IOCStore
+from mini_soc.threat_intel.ioc_matcher import IOCMatcher
 
 
 events = []
@@ -14,7 +16,7 @@ for minute in range(5):
         source="windows_security",
         host="LAB-PC",
         username="admin",
-        source_ip="192.168.1.10",
+        source_ip="185.220.101.1",
         event_id="4625"
     ))
 
@@ -85,8 +87,15 @@ events.append(SecurityEvent(
 ))
 
 
-engine = DetectionEngine()
+ioc_store = IOCStore()
+loaded_count = ioc_store.load_from_file("data/ioc/sample_iocs.json")
+
+ioc_matcher = IOCMatcher(ioc_store)
+
+engine = DetectionEngine(ioc_matcher=ioc_matcher)
 alerts = engine.analyze(events)
+
+print(f"IOCs loaded: {loaded_count}")
 
 print(f"Events analyzed: {len(events)}")
 print(f"Alerts generated: {len(alerts)}")
@@ -143,3 +152,39 @@ alert_ids = [alert["alert_id"] for alert in alerts]
 assert len(alert_ids) == len(set(alert_ids)), "Duplicate alert IDs found"
 
 print("PASS | Every alert has a unique ID")
+# Validate CTI enrichment for SOC-001
+
+brute_force_alerts = [
+    alert for alert in alerts
+    if alert["rule_id"] == "SOC-001"
+]
+
+assert brute_force_alerts, "SOC-001 alert not found"
+
+brute_force_alert = brute_force_alerts[0]
+
+assert brute_force_alert["evidence"]["source_ip"] == "185.220.101.1"
+
+cti_matches = brute_force_alert["cti_matches"]
+
+assert len(cti_matches) == 1, "Expected exactly one CTI match"
+
+assert cti_matches[0]["ioc_id"] == "IOC-001"
+assert cti_matches[0]["ioc_value"] == "185.220.101.1"
+assert cti_matches[0]["matched_field"] == "source_ip"
+
+print("PASS | SOC-001 alert enriched with CTI")
+print("PASS | Correct IOC identified")
+print("PASS | Original source IP evidence preserved")
+
+
+# Validate alerts without matching indicators
+
+other_alerts = [
+    alert for alert in alerts
+    if alert["rule_id"] != "SOC-001"
+]
+
+assert all(not alert["cti_matches"] for alert in other_alerts)
+
+print("PASS | Unmatched alerts remain without CTI matches")
