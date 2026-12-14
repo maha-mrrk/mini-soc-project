@@ -87,6 +87,23 @@ events.append(SecurityEvent(
 ))
 
 
+# SOC-006: Ransomware-like mass file activity
+for index in range(20):
+    events.append(SecurityEvent(
+        timestamp=f"2026-12-14T10:08:{index:02d}+00:00",
+        event_type="file_activity",
+        source="sysmon",
+        host="LAB-PC",
+        event_id="11",
+        raw_data={
+            "TargetFilename": (
+                f"C:\\Users\\test\\file_{index}.dat"
+            )
+        }
+    ))
+
+
+# Load CTI indicators
 ioc_store = IOCStore()
 loaded_count = ioc_store.load_from_file("data/ioc/sample_iocs.json")
 
@@ -96,7 +113,6 @@ engine = DetectionEngine(ioc_matcher=ioc_matcher)
 alerts = engine.analyze(events)
 
 print(f"IOCs loaded: {loaded_count}")
-
 print(f"Events analyzed: {len(events)}")
 print(f"Alerts generated: {len(alerts)}")
 
@@ -107,22 +123,37 @@ for alert in alerts:
         f"{alert['title']}"
     )
 
+
+# Validate all six detection rules
 expected_rules = {
     "SOC-001",
     "SOC-002",
     "SOC-003",
     "SOC-004",
-    "SOC-005"
+    "SOC-005",
+    "SOC-006"
 }
 
 actual_rules = {alert["rule_id"] for alert in alerts}
 
-if actual_rules == expected_rules:
-    print("PASS | All five detection rules integrated")
-else:
-    print("FAIL | Missing or unexpected detection rules")
-    print(f"Expected: {expected_rules}")
-    print(f"Actual: {actual_rules}")
+assert actual_rules == expected_rules, (
+    f"Expected {expected_rules}, got {actual_rules}"
+)
+
+print("PASS | All six detection rules integrated")
+
+
+# Validate ransomware alert details
+ransomware_alerts = [
+    alert for alert in alerts
+    if alert["rule_id"] == "SOC-006"
+]
+
+assert len(ransomware_alerts) == 1
+assert ransomware_alerts[0]["host"] == "LAB-PC"
+assert ransomware_alerts[0]["evidence"]["distinct_files"] == 20
+
+print("PASS | Ransomware alert generated with correct evidence")
 
 
 # Validate standardized alert structure
@@ -149,11 +180,14 @@ print("PASS | All alerts use standardized structure")
 # Validate unique alert IDs
 alert_ids = [alert["alert_id"] for alert in alerts]
 
-assert len(alert_ids) == len(set(alert_ids)), "Duplicate alert IDs found"
+assert len(alert_ids) == len(set(alert_ids)), (
+    "Duplicate alert IDs found"
+)
 
 print("PASS | Every alert has a unique ID")
-# Validate CTI enrichment for SOC-001
 
+
+# Validate CTI enrichment for SOC-001
 brute_force_alerts = [
     alert for alert in alerts
     if alert["rule_id"] == "SOC-001"
@@ -179,7 +213,6 @@ print("PASS | Original source IP evidence preserved")
 
 
 # Validate alerts without matching indicators
-
 other_alerts = [
     alert for alert in alerts
     if alert["rule_id"] != "SOC-001"

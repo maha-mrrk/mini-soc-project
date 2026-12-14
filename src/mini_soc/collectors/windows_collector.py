@@ -5,7 +5,7 @@ import subprocess
 
 class WindowsEventCollector:
 
-    SECURITY_EVENT_IDS = [4624, 4625, 4672]
+    SECURITY_EVENT_IDS = [4624, 4625, 4672, 4688, 4728, 4732, 4756]
 
     def collect(self, limit: int = 100) -> list[dict]:
         event_ids = ",".join(map(str, self.SECURITY_EVENT_IDS))

@@ -3,6 +3,7 @@ from mini_soc.detection.brute_force import BruteForceDetector
 from mini_soc.detection.privileged_activity import PrivilegedActivityDetector
 from mini_soc.detection.powershell_detector import PowerShellDetector
 from mini_soc.detection.password_spraying import PasswordSprayingDetector
+from mini_soc.detection.ransomware_detector import RansomwareDetector
 from mini_soc.detection.privileged_group_detector import PrivilegedGroupDetector
 
 from mini_soc.models.alert import SecurityAlert
@@ -16,10 +17,11 @@ class DetectionEngine:
 
         self.detectors = [
             BruteForceDetector(),
-            PrivilegedActivityDetector(),
+   	    PrivilegedActivityDetector(),
             PowerShellDetector(),
             PasswordSprayingDetector(),
             PrivilegedGroupDetector(),
+            RansomwareDetector(),
         ]
 
     def analyze(self, events: list) -> list[dict]:
