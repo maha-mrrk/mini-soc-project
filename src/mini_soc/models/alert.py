@@ -19,13 +19,11 @@ class SecurityAlert:
 
     evidence: dict[str, Any] = field(default_factory=dict)
 
+    # CTI enrichment results
+    cti_matches: list[dict] = field(default_factory=list)
+
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "SecurityAlert":
-        """
-        Convert an existing detector dictionary into
-        the standardized SecurityAlert model.
-        """
-
         standard_fields = {
             "rule_id",
             "title",
@@ -53,6 +51,10 @@ class SecurityAlert:
             evidence=evidence,
         )
 
+    # Add CTI matches to the alert
+    def enrich_with_cti(self, matches: list[dict]) -> None:
+        self.cti_matches.extend(matches)
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "alert_id": self.alert_id,
@@ -64,4 +66,5 @@ class SecurityAlert:
             "host": self.host,
             "mitre_attack": self.mitre_attack,
             "evidence": self.evidence,
+            "cti_matches": self.cti_matches,
         }

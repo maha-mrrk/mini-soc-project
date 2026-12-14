@@ -37,5 +37,42 @@ def test_alert_standardization():
     print("PASS | Standardized output structure")
 
 
-if __name__ == "__main__":
+
+def test_cti_enrichment():
+
+    alert = SecurityAlert.from_dict({
+        "rule_id": "SOC-001",
+        "title": "Possible brute-force attack",
+        "severity": "high",
+        "description": "Multiple failed login attempts.",
+        "source_ip": "185.220.101.1",
+    })
+
+    matches = [
+        {
+            "ioc_id": "IOC-001",
+            "ioc_type": "ip",
+            "ioc_value": "185.220.101.1",
+            "matched_field": "source_ip",
+            "source": "local_test_feed",
+            "threat_type": "suspicious_ip",
+            "confidence": 85,
+            "description": "Known suspicious IP used for testing."
+        }
+    ]
+
+    alert.enrich_with_cti(matches)
+
+    result = alert.to_dict()
+
+    assert len(result["cti_matches"]) == 1
+    assert result["cti_matches"][0]["ioc_id"] == "IOC-001"
+    assert result["evidence"]["source_ip"] == "185.220.101.1"
+
+    print("PASS | CTI match added to alert")
+    print("PASS | IOC information preserved")
+    print("PASS | Original evidence preserved")
+
+if __name__ == "__main__":	
     test_alert_standardization()
+    test_cti_enrichment()
