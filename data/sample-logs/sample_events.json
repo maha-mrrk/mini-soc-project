@@ -1,0 +1,329 @@
+[
+  {
+    "timestamp": "2026-12-14T10:00:00+00:00",
+    "event_type": "authentication",
+    "source": "windows_security",
+    "host": "SRV-APP-01",
+    "severity": "medium",
+    "username": "admin",
+    "source_ip": "185.220.101.1",
+    "event_id": "4625"
+  },
+  {
+    "timestamp": "2026-12-14T10:01:00+00:00",
+    "event_type": "authentication",
+    "source": "windows_security",
+    "host": "SRV-APP-01",
+    "severity": "medium",
+    "username": "admin",
+    "source_ip": "185.220.101.1",
+    "event_id": "4625"
+  },
+  {
+    "timestamp": "2026-12-14T10:02:00+00:00",
+    "event_type": "authentication",
+    "source": "windows_security",
+    "host": "SRV-APP-01",
+    "severity": "medium",
+    "username": "admin",
+    "source_ip": "185.220.101.1",
+    "event_id": "4625"
+  },
+  {
+    "timestamp": "2026-12-14T10:03:00+00:00",
+    "event_type": "authentication",
+    "source": "windows_security",
+    "host": "SRV-APP-01",
+    "severity": "medium",
+    "username": "admin",
+    "source_ip": "185.220.101.1",
+    "event_id": "4625"
+  },
+  {
+    "timestamp": "2026-12-14T10:04:00+00:00",
+    "event_type": "authentication",
+    "source": "windows_security",
+    "host": "SRV-APP-01",
+    "severity": "medium",
+    "username": "admin",
+    "source_ip": "185.220.101.1",
+    "event_id": "4625"
+  },
+  {
+    "timestamp": "2026-12-14T10:10:00+00:00",
+    "event_type": "authentication",
+    "source": "windows_security",
+    "host": "WS-HR-01",
+    "severity": "medium",
+    "username": "user1",
+    "source_ip": "192.168.1.50",
+    "event_id": "4625"
+  },
+  {
+    "timestamp": "2026-12-14T10:11:00+00:00",
+    "event_type": "authentication",
+    "source": "windows_security",
+    "host": "WS-HR-01",
+    "severity": "medium",
+    "username": "user2",
+    "source_ip": "192.168.1.50",
+    "event_id": "4625"
+  },
+  {
+    "timestamp": "2026-12-14T10:12:00+00:00",
+    "event_type": "authentication",
+    "source": "windows_security",
+    "host": "WS-HR-01",
+    "severity": "medium",
+    "username": "user3",
+    "source_ip": "192.168.1.50",
+    "event_id": "4625"
+  },
+  {
+    "timestamp": "2026-12-14T10:13:00+00:00",
+    "event_type": "authentication",
+    "source": "windows_security",
+    "host": "WS-HR-01",
+    "severity": "medium",
+    "username": "user4",
+    "source_ip": "192.168.1.50",
+    "event_id": "4625"
+  },
+  {
+    "timestamp": "2026-12-14T10:14:00+00:00",
+    "event_type": "authentication",
+    "source": "windows_security",
+    "host": "WS-HR-01",
+    "severity": "medium",
+    "username": "user5",
+    "source_ip": "192.168.1.50",
+    "event_id": "4625"
+  },
+  {
+    "timestamp": "2026-12-14T10:20:00+00:00",
+    "event_type": "authentication",
+    "source": "windows_security",
+    "host": "SRV-DC-01",
+    "severity": "info",
+    "username": "operator",
+    "logon_type": "2",
+    "logon_id": "0x1A2B",
+    "event_id": "4624"
+  },
+  {
+    "timestamp": "2026-12-14T10:20:01+00:00",
+    "event_type": "privilege_assignment",
+    "source": "windows_security",
+    "host": "SRV-DC-01",
+    "severity": "info",
+    "username": "operator",
+    "logon_id": "0x1A2B",
+    "event_id": "4672"
+  },
+  {
+    "timestamp": "2026-12-14T10:25:00+00:00",
+    "event_type": "process_creation",
+    "source": "windows_security",
+    "host": "WS-DEV-01",
+    "severity": "info",
+    "username": "operator",
+    "process_name": "powershell.exe",
+    "command_line": "powershell.exe -NoProfile -EncodedCommand SQBFAFgA",
+    "process_id": "4120",
+    "event_id": "4688"
+  },
+  {
+    "timestamp": "2026-12-14T10:30:00+00:00",
+    "event_type": "privileged_group_modification",
+    "source": "windows_security",
+    "host": "SRV-DC-01",
+    "severity": "high",
+    "username": "operator",
+    "event_id": "4732",
+    "raw_data": {
+      "TargetUserName": "Administrators",
+      "MemberName": "svc_backup",
+      "SubjectUserName": "operator"
+    }
+  },
+  {
+    "timestamp": "2026-12-14T10:35:00+00:00",
+    "event_type": "file_activity",
+    "source": "sysmon",
+    "host": "WS-FINANCE-02",
+    "severity": "info",
+    "event_id": "11",
+    "raw_data": {"TargetFilename": "C:\\Users\\finance\\Documents\\file_01.docx"}
+  },
+  {
+    "timestamp": "2026-12-14T10:35:01+00:00",
+    "event_type": "file_activity",
+    "source": "sysmon",
+    "host": "WS-FINANCE-02",
+    "severity": "info",
+    "event_id": "11",
+    "raw_data": {"TargetFilename": "C:\\Users\\finance\\Documents\\file_02.docx"}
+  },
+  {
+    "timestamp": "2026-12-14T10:35:02+00:00",
+    "event_type": "file_activity",
+    "source": "sysmon",
+    "host": "WS-FINANCE-02",
+    "severity": "info",
+    "event_id": "11",
+    "raw_data": {"TargetFilename": "C:\\Users\\finance\\Documents\\file_03.docx"}
+  },
+  {
+    "timestamp": "2026-12-14T10:35:03+00:00",
+    "event_type": "file_activity",
+    "source": "sysmon",
+    "host": "WS-FINANCE-02",
+    "severity": "info",
+    "event_id": "11",
+    "raw_data": {"TargetFilename": "C:\\Users\\finance\\Documents\\file_04.docx"}
+  },
+  {
+    "timestamp": "2026-12-14T10:35:04+00:00",
+    "event_type": "file_activity",
+    "source": "sysmon",
+    "host": "WS-FINANCE-02",
+    "severity": "info",
+    "event_id": "11",
+    "raw_data": {"TargetFilename": "C:\\Users\\finance\\Documents\\file_05.docx"}
+  },
+  {
+    "timestamp": "2026-12-14T10:35:05+00:00",
+    "event_type": "file_activity",
+    "source": "sysmon",
+    "host": "WS-FINANCE-02",
+    "severity": "info",
+    "event_id": "11",
+    "raw_data": {"TargetFilename": "C:\\Users\\finance\\Documents\\file_06.docx"}
+  },
+  {
+    "timestamp": "2026-12-14T10:35:06+00:00",
+    "event_type": "file_activity",
+    "source": "sysmon",
+    "host": "WS-FINANCE-02",
+    "severity": "info",
+    "event_id": "11",
+    "raw_data": {"TargetFilename": "C:\\Users\\finance\\Documents\\file_07.docx"}
+  },
+  {
+    "timestamp": "2026-12-14T10:35:07+00:00",
+    "event_type": "file_activity",
+    "source": "sysmon",
+    "host": "WS-FINANCE-02",
+    "severity": "info",
+    "event_id": "11",
+    "raw_data": {"TargetFilename": "C:\\Users\\finance\\Documents\\file_08.docx"}
+  },
+  {
+    "timestamp": "2026-12-14T10:35:08+00:00",
+    "event_type": "file_activity",
+    "source": "sysmon",
+    "host": "WS-FINANCE-02",
+    "severity": "info",
+    "event_id": "11",
+    "raw_data": {"TargetFilename": "C:\\Users\\finance\\Documents\\file_09.docx"}
+  },
+  {
+    "timestamp": "2026-12-14T10:35:09+00:00",
+    "event_type": "file_activity",
+    "source": "sysmon",
+    "host": "WS-FINANCE-02",
+    "severity": "info",
+    "event_id": "11",
+    "raw_data": {"TargetFilename": "C:\\Users\\finance\\Documents\\file_10.docx"}
+  },
+  {
+    "timestamp": "2026-12-14T10:35:10+00:00",
+    "event_type": "file_activity",
+    "source": "sysmon",
+    "host": "WS-FINANCE-02",
+    "severity": "info",
+    "event_id": "11",
+    "raw_data": {"TargetFilename": "C:\\Users\\finance\\Documents\\file_11.docx"}
+  },
+  {
+    "timestamp": "2026-12-14T10:35:11+00:00",
+    "event_type": "file_activity",
+    "source": "sysmon",
+    "host": "WS-FINANCE-02",
+    "severity": "info",
+    "event_id": "11",
+    "raw_data": {"TargetFilename": "C:\\Users\\finance\\Documents\\file_12.docx"}
+  },
+  {
+    "timestamp": "2026-12-14T10:35:12+00:00",
+    "event_type": "file_activity",
+    "source": "sysmon",
+    "host": "WS-FINANCE-02",
+    "severity": "info",
+    "event_id": "11",
+    "raw_data": {"TargetFilename": "C:\\Users\\finance\\Documents\\file_13.docx"}
+  },
+  {
+    "timestamp": "2026-12-14T10:35:13+00:00",
+    "event_type": "file_activity",
+    "source": "sysmon",
+    "host": "WS-FINANCE-02",
+    "severity": "info",
+    "event_id": "11",
+    "raw_data": {"TargetFilename": "C:\\Users\\finance\\Documents\\file_14.docx"}
+  },
+  {
+    "timestamp": "2026-12-14T10:35:14+00:00",
+    "event_type": "file_activity",
+    "source": "sysmon",
+    "host": "WS-FINANCE-02",
+    "severity": "info",
+    "event_id": "11",
+    "raw_data": {"TargetFilename": "C:\\Users\\finance\\Documents\\file_15.docx"}
+  },
+  {
+    "timestamp": "2026-12-14T10:35:15+00:00",
+    "event_type": "file_activity",
+    "source": "sysmon",
+    "host": "WS-FINANCE-02",
+    "severity": "info",
+    "event_id": "11",
+    "raw_data": {"TargetFilename": "C:\\Users\\finance\\Documents\\file_16.docx"}
+  },
+  {
+    "timestamp": "2026-12-14T10:35:16+00:00",
+    "event_type": "file_activity",
+    "source": "sysmon",
+    "host": "WS-FINANCE-02",
+    "severity": "info",
+    "event_id": "11",
+    "raw_data": {"TargetFilename": "C:\\Users\\finance\\Documents\\file_17.docx"}
+  },
+  {
+    "timestamp": "2026-12-14T10:35:17+00:00",
+    "event_type": "file_activity",
+    "source": "sysmon",
+    "host": "WS-FINANCE-02",
+    "severity": "info",
+    "event_id": "11",
+    "raw_data": {"TargetFilename": "C:\\Users\\finance\\Documents\\file_18.docx"}
+  },
+  {
+    "timestamp": "2026-12-14T10:35:18+00:00",
+    "event_type": "file_activity",
+    "source": "sysmon",
+    "host": "WS-FINANCE-02",
+    "severity": "info",
+    "event_id": "11",
+    "raw_data": {"TargetFilename": "C:\\Users\\finance\\Documents\\file_19.docx"}
+  },
+  {
+    "timestamp": "2026-12-14T10:35:19+00:00",
+    "event_type": "file_activity",
+    "source": "sysmon",
+    "host": "WS-FINANCE-02",
+    "severity": "info",
+    "event_id": "11",
+    "raw_data": {"TargetFilename": "C:\\Users\\finance\\Documents\\file_20.docx"}
+  }
+]

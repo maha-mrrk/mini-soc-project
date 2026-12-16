@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mini SOC — Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="demo-banner" role="status">
+    <span class="demo-banner-icon" aria-hidden="true">!</span>
+    <span>Données de démonstration (logs et IoCs synthétiques)</span>
+  </div>
+
+  <header class="page-header">
+    <div>
+      <h1>Mini SOC — Dashboard</h1>
+      <p class="subtitle">
+        Analyse du pipeline sur les logs de <code>data/sample-logs/</code>
+        et les IoCs de <code>data/ioc/sample_iocs.json</code>
+      </p>
+    </div>
+    <div class="header-meta">
+      <span id="last-updated">Chargement…</span>
+    </div>
+  </header>
+
+  <nav class="top-nav" id="main-nav" aria-label="Navigation du dashboard">
+    <a href="#overview" class="nav-link active" data-view="overview">Overview</a>
+    <a href="#events" class="nav-link" data-view="events">Events Explorer</a>
+    <a href="#alerts" class="nav-link" data-view="alerts">Alerts Management</a>
+    <a href="#threat-intelligence" class="nav-link" data-view="threat-intelligence">Threat Intelligence</a>
+    <a href="#incidents" class="nav-link" data-view="incidents">Incident Management</a>
+    <a href="#playbooks" class="nav-link" data-view="playbooks">Playbooks</a>
+    <a href="#response" class="nav-link" data-view="response">Response Center</a>
+  </nav>
+
+  <main id="dashboard-content">
+    <div id="error-box" class="error-box hidden" role="alert"></div>
+
+    <!-- ============================ OVERVIEW ============================ -->
+    <section id="view-overview" class="view active" data-view-panel="overview">
+      <section class="kpi-grid" aria-label="Indicateurs clés">
+        <article class="card kpi">
+          <span class="kpi-label">Événements reçus</span>
+          <strong class="kpi-value" id="kpi-events">–</strong>
+        </article>
+        <article class="card kpi">
+          <span class="kpi-label">Alertes générées</span>
+          <strong class="kpi-value" id="kpi-alerts">–</strong>
+        </article>
+        <article class="card kpi">
+          <span class="kpi-label">Incidents ouverts</span>
+          <strong class="kpi-value" id="kpi-incidents">–</strong>
+        </article>
+        <article class="card kpi">
+          <span class="kpi-label">IoCs correspondants</span>
+          <strong class="kpi-value" id="kpi-iocs">–</strong>
+        </article>
+        <article class="card kpi">
+          <span class="kpi-label">Machines concernées</span>
+          <strong class="kpi-value" id="kpi-hosts">–</strong>
+        </article>
+        <article class="card kpi">
+          <span class="kpi-label">Utilisateurs concernés</span>
+          <strong class="kpi-value" id="kpi-users">–</strong>
+        </article>
+      </section>
+
+      <section class="two-columns">
+        <article class="card">
+          <h2>Alertes par sévérité</h2>
+          <div class="chart-wrap">
+            <canvas id="severity-chart" aria-label="Graphique des alertes par sévérité"></canvas>
+          </div>
+        </article>
+        <article class="card">
+          <h2>Alertes par règle</h2>
+          <div class="chart-wrap">
+            <canvas id="rules-chart" aria-label="Graphique des alertes par règle"></canvas>
+          </div>
+        </article>
+      </section>
+
+      <section class="card">
+        <h2>Règles de détection SOC-001 à SOC-006</h2>
+        <div id="rules-list" class="rules-grid"></div>
+      </section>
+
+      <section class="two-columns">
+        <article class="card">
+          <h2>Machines concernées</h2>
+          <div id="hosts-list" class="chip-list"></div>
+        </article>
+        <article class="card">
+          <h2>Utilisateurs concernés</h2>
+          <div id="users-list" class="chip-list"></div>
+        </article>
+      </section>
+
+      <section class="card">
+        <div class="section-heading">
+          <h2>IoCs correspondants</h2>
+          <span class="hint" id="ioc-catalog-hint"></span>
+        </div>
+        <div id="iocs-list" class="ioc-list"></div>
+      </section>
+
+      <section class="card">
+        <h2>Incidents ouverts</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Incident</th>
+                <th>Titre</th>
+                <th>Type</th>
+                <th>Sévérité</th>
+                <th>Statut</th>
+                <th>Playbook</th>
+                <th>Étapes</th>
+              </tr>
+            </thead>
+            <tbody id="incidents-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Table des alertes</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Identifiant</th>
+                <th>Règle</th>
+                <th>Titre</th>
+                <th>Sévérité</th>
+                <th>MITRE ATT&amp;CK</th>
+                <th>Hôte</th>
+              </tr>
+            </thead>
+            <tbody id="alerts-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- ============================ EVENTS ============================ -->
+    <section id="view-events" class="view hidden" data-view-panel="events">
+      <article class="card">
+        <h2>Events Explorer</h2>
+        <form id="events-filters" class="filters-form">
+          <label>Recherche
+            <input type="search" name="q" placeholder="hôte, utilisateur, IP, commande…">
+          </label>
+          <label>Hôte
+            <input type="text" name="host" placeholder="WS-HR-01">
+          </label>
+          <label>Utilisateur
+            <input type="text" name="username" placeholder="admin">
+          </label>
+          <label>IP source
+            <input type="text" name="source_ip" placeholder="185.220.101.1">
+          </label>
+          <label>Type d'événement
+            <input type="text" name="event_type" placeholder="authentication">
+          </label>
+          <label>Sévérité
+            <select name="severity">
+              <option value="">Toutes</option>
+              <option value="critical">critical</option>
+              <option value="high">high</option>
+              <option value="medium">medium</option>
+              <option value="low">low</option>
+              <option value="info">info</option>
+            </select>
+          </label>
+          <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Filtrer</button>
+            <button type="button" class="btn" id="events-reset">Réinitialiser</button>
+          </div>
+        </form>
+      </article>
+
+      <article class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Horodatage</th>
+                <th>Hôte</th>
+                <th>Utilisateur</th>
+                <th>Type</th>
+                <th>Event ID</th>
+                <th>Source</th>
+                <th>IP source</th>
+                <th>Sévérité</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="events-list-body"></tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <button type="button" class="btn" id="events-prev">Précédent</button>
+          <span id="events-page-info" class="hint"></span>
+          <button type="button" class="btn" id="events-next">Suivant</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============================ ALERTS ============================ -->
+    <section id="view-alerts" class="view hidden" data-view-panel="alerts">
+      <article class="card">
+        <h2>Alerts Management</h2>
+        <form id="alerts-filters" class="filters-form">
+          <label>Recherche
+            <input type="search" name="q" placeholder="titre, règle, hôte…">
+          </label>
+          <label>Règle
+            <select name="rule_id">
+              <option value="">Toutes</option>
+              <option value="SOC-001">SOC-001</option>
+              <option value="SOC-002">SOC-002</option>
+              <option value="SOC-003">SOC-003</option>
+              <option value="SOC-004">SOC-004</option>
+              <option value="SOC-005">SOC-005</option>
+              <option value="SOC-006">SOC-006</option>
+            </select>
+          </label>
+          <label>Sévérité
+            <select name="severity">
+              <option value="">Toutes</option>
+              <option value="critical">critical</option>
+              <option value="high">high</option>
+              <option value="medium">medium</option>
+              <option value="low">low</option>
+              <option value="info">info</option>
+            </select>
+          </label>
+          <label>Hôte
+            <input type="text" name="host" placeholder="SRV-APP-01">
+          </label>
+          <label>CTI
+            <select name="has_cti">
+              <option value="">Toutes</option>
+              <option value="true">Avec correspondance</option>
+              <option value="false">Sans correspondance</option>
+            </select>
+          </label>
+          <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Filtrer</button>
+            <button type="button" class="btn" id="alerts-reset">Réinitialiser</button>
+          </div>
+        </form>
+      </article>
+
+      <article class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Identifiant</th>
+                <th>Règle</th>
+                <th>Titre</th>
+                <th>Sévérité</th>
+                <th>Hôte</th>
+                <th>MITRE ATT&amp;CK</th>
+                <th>CTI</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="alerts-list-body"></tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <button type="button" class="btn" id="alerts-prev">Précédent</button>
+          <span id="alerts-page-info" class="hint"></span>
+          <button type="button" class="btn" id="alerts-next">Suivant</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- ======================= THREAT INTELLIGENCE ======================= -->
+    <section id="view-threat-intelligence" class="view hidden" data-view-panel="threat-intelligence">
+      <article class="card">
+        <h2>Threat Intelligence — catalogue IoC</h2>
+        <p class="note-box">
+          IoCs synthétiques chargés depuis <code>data/ioc/sample_iocs.json</code>.
+          Le matcher actuel ne met en correspondance que les IoCs de type <code>ip</code>
+          avec les champs IP des alertes ; les IoCs domaine et SHA-256 restent visibles
+          mais non matchés.
+        </p>
+        <form id="iocs-filters" class="filters-form">
+          <label>Recherche
+            <input type="search" name="q" placeholder="valeur, source, description…">
+          </label>
+          <label>Type
+            <select name="type">
+              <option value="">Tous</option>
+              <option value="ip">ip</option>
+              <option value="domain">domain</option>
+              <option value="sha256">sha256</option>
+            </select>
+          </label>
+          <label>Matché
+            <select name="matched">
+              <option value="">Tous</option>
+              <option value="true">Oui</option>
+              <option value="false">Non</option>
+            </select>
+          </label>
+          <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Filtrer</button>
+            <button type="button" class="btn" id="iocs-reset">Réinitialiser</button>
+          </div>
+        </form>
+      </article>
+
+      <article class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Type</th>
+                <th>Valeur</th>
+                <th>Source</th>
+                <th>Menace</th>
+                <th>Confiance</th>
+                <th>Matché</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="iocs-list-body"></tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <button type="button" class="btn" id="iocs-prev">Précédent</button>
+          <span id="iocs-page-info" class="hint"></span>
+          <button type="button" class="btn" id="iocs-next">Suivant</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============================ INCIDENTS ============================ -->
+    <section id="view-incidents" class="view hidden" data-view-panel="incidents">
+      <article class="card">
+        <h2>Incident Management</h2>
+        <form id="incidents-filters" class="filters-form">
+          <label>Recherche
+            <input type="search" name="q" placeholder="titre, type, playbook…">
+          </label>
+          <label>Statut
+            <select name="status">
+              <option value="">Tous</option>
+              <option value="open">open</option>
+              <option value="awaiting_approval">awaiting_approval</option>
+              <option value="in_progress">in_progress</option>
+              <option value="simulated">simulated</option>
+            </select>
+          </label>
+          <label>Sévérité
+            <select name="severity">
+              <option value="">Toutes</option>
+              <option value="critical">critical</option>
+              <option value="high">high</option>
+              <option value="medium">medium</option>
+              <option value="low">low</option>
+            </select>
+          </label>
+          <label>Playbook
+            <select name="playbook_id">
+              <option value="">Tous</option>
+              <option value="PB-001">PB-001</option>
+              <option value="PB-002">PB-002</option>
+              <option value="PB-003">PB-003</option>
+            </select>
+          </label>
+          <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Filtrer</button>
+            <button type="button" class="btn" id="incidents-reset">Réinitialiser</button>
+          </div>
+        </form>
+      </article>
+
+      <article class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Incident</th>
+                <th>Titre</th>
+                <th>Type</th>
+                <th>Sévérité</th>
+                <th>Statut</th>
+                <th>Playbook</th>
+                <th>Créé le</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="incidents-list-body"></tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <button type="button" class="btn" id="incidents-prev">Précédent</button>
+          <span id="incidents-page-info" class="hint"></span>
+          <button type="button" class="btn" id="incidents-next">Suivant</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============================ PLAYBOOKS ============================ -->
+    <section id="view-playbooks" class="view hidden" data-view-panel="playbooks">
+      <article class="card">
+        <h2>Playbooks</h2>
+        <p class="hint">
+          Définitions issues de <code>src/mini_soc/response/playbook.py</code>
+          via <code>build_playbooks()</code>.
+        </p>
+      </article>
+      <div id="playbooks-list" class="playbook-list"></div>
+    </section>
+
+    <!-- ============================ RESPONSE ============================ -->
+    <section id="view-response" class="view hidden" data-view-panel="response">
+      <article class="card">
+        <h2>Response Center</h2>
+        <div class="warning-box" role="alert">
+          <strong>Simulation uniquement.</strong>
+          Toutes les actions de réponse sont simulées et soumises à une approbation
+          humaine explicite. Aucune isolation réseau, suppression de malware,
+          désactivation de compte ou modification réelle du système n'est effectuée.
+        </div>
+        <div id="response-message" class="message-box hidden" role="status"></div>
+      </article>
+
+      <article class="card">
+        <h2>Incidents et exécution simulée</h2>
+        <div id="response-list" class="response-list"></div>
+      </article>
+
+      <article class="card">
+        <h2>Journal des actions</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Horodatage</th>
+                <th>Incident</th>
+                <th>Action</th>
+                <th>Analyste</th>
+                <th>Statut résultant</th>
+                <th>Détail</th>
+              </tr>
+            </thead>
+            <tbody id="response-audit-body"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div id="detail-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modal-title"></h2>
+        <button type="button" id="modal-close" class="modal-close" aria-label="Fermer">×</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
