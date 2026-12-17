@@ -1,0 +1,30 @@
+
+[
+  {
+    "id": "IOC-001",
+    "type": "ip",
+    "value": "185.220.101.1",
+    "source": "local_test_feed",
+    "threat_type": "suspicious_ip",
+    "confidence": 85,
+    "description": "Known suspicious IP used for testing."
+  },
+  {
+    "id": "IOC-002",
+    "type": "domain",
+    "value": "malicious-example.test",
+    "source": "local_test_feed",
+    "threat_type": "malicious_domain",
+    "confidence": 95,
+    "description": "Simulated malicious domain for testing."
+  },
+  {
+    "id": "IOC-003",
+    "type": "sha256",
+    "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "source": "local_test_feed",
+    "threat_type": "malicious_file",
+    "confidence": 90,
+    "description": "Synthetic SHA-256 indicator for testing."
+  }
+]
