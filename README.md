@@ -58,8 +58,9 @@ mini-soc-project/
 
 ## 6. Project Team
 
-- Maha
-- Malak
+- Maha marrakhi
+- Malak benbrahim
+- Kholoud Sandi
 
 ## 7. Project Status
 
