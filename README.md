@@ -70,3 +70,15 @@ Further phases will cover laboratory architecture, log collection, SIEM deployme
 ## 8. Disclaimer
 
 This project is developed for educational and defensive cybersecurity purposes. All attack simulations and security tests must be conducted exclusively in an isolated, authorized laboratory environment.
+
+## Configuration de la connexion Wazuh
+
+Le fichier `config/wazuh.json` contient les identifiants de l'Indexer. Il n'est pas versionné (ignoré par Git).
+
+Après avoir cloné le dépôt, lancer une seule fois :
+
+    .\setup_config.ps1
+
+Le script demande l'utilisateur et le mot de passe de l'Indexer, puis crée `config/wazuh.json` à partir de `config/wazuh.example.json`. Si PowerShell bloque l'exécution :
+
+    powershell -ExecutionPolicy Bypass -File .\setup_config.ps1
