@@ -1,5 +1,8 @@
+﻿
 from __future__ import annotations
 
+
+from mini_soc.collectors.wazuh_collector import WazuhCollector
 import threading
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
@@ -38,8 +41,8 @@ except ImportError:
 
 SIMULATION_WARNING = (
     "Toutes les actions du Response Center sont des simulations. "
-    "Aucune isolation réseau, suppression de malware, désactivation de compte "
-    "ou modification réelle du système n'est effectuée."
+    "Aucune isolation rÃƒÂ©seau, suppression de malware, dÃƒÂ©sactivation de compte "
+    "ou modification rÃƒÂ©elle du systÃƒÂ¨me n'est effectuÃƒÂ©e."
 )
 
 
@@ -92,6 +95,8 @@ class SOCService:
     incident classification logic.
     """
 
+
+
     def __init__(
         self,
         logs_dir: Path | str = LOGS_DIR,
@@ -103,28 +108,64 @@ class SOCService:
         self._response_audit: list[dict[str, Any]] = []
         self._load_snapshot()
 
+
+    def refresh(self) -> None:
+        """Fetch the latest Wazuh events and rebuild the SOC snapshot."""
+        print("[SOC] Refreshing data from Wazuh...")
+        self._load_snapshot()
+
+
+
+
     # ------------------------------------------------------------------
     # Snapshot / lifecycle
     # ------------------------------------------------------------------
-    def _load_snapshot(self) -> None:
-        events = load_events(self.logs_dir)
+    
 
+
+
+    def _load_snapshot(self) -> None:
+        data_mode = "demo"
+        synthetic_data = True
+    
+        try:
+            config_path = Path(__file__).resolve().parents[2] / "config" / "wazuh.json"
+            collector = WazuhCollector(config_path=config_path)
+            events = collector.collect(size=10000)
+    
+            if events:
+                data_mode = "wazuh"
+                synthetic_data = False
+                self.wazuh_collector = collector
+                print(f"[SOC] {len(events)} events loaded from Wazuh.")
+            else:
+                print("[SOC] No new Wazuh events. Using demo data.")
+                events = load_events(self.logs_dir)
+    
+        except (OSError, ValueError, KeyError, RuntimeError) as exc:
+            print(f"[SOC] Wazuh unavailable: {exc}")
+            print("[SOC] Falling back to demo data.")
+            events = load_events(self.logs_dir)
+    
         ioc_store = IOCStore()
         if self.ioc_file.exists():
             ioc_store.load_from_file(str(self.ioc_file))
-
+    
         ioc_matcher = IOCMatcher(ioc_store)
         detection_engine = DetectionEngine(ioc_matcher=ioc_matcher)
         response_engine = IncidentResponseEngine()
+    
         pipeline = MiniSOCPipeline(
             detection_engine=detection_engine,
             response_engine=response_engine,
         )
-
+    
         result = pipeline.process_events(events)
-
+    
         with self._lock:
             self.events = events
+            self.data_mode = data_mode
+            self.synthetic_data = synthetic_data
             self.ioc_store = ioc_store
             self.ioc_matcher = ioc_matcher
             self.detection_engine = detection_engine
@@ -136,21 +177,17 @@ class SOCService:
                 playbook.playbook_id: playbook
                 for playbook in self.playbooks.values()
             }
-            # Alerts are exposed as the real dicts produced by the detection
-            # engine; incidents are kept as the same Incident instances held
-            # by the response engine so the executor can mutate them.
-            self.alerts: list[dict[str, Any]] = list(result.get("alerts", []))
+            self.alerts = list(result.get("alerts", []))
             self.incidents = response_engine.incidents
             self.result = result
             self._events_analyzed = result.get("events_analyzed", len(events))
-            self._alerts_generated = result.get(
-                "alerts_generated", len(self.alerts)
-            )
-            self._incidents_created = result.get(
-                "incidents_created", len(self.incidents)
-            )
+            self._alerts_generated = result.get("alerts_generated", len(self.alerts))
+            self._incidents_created = result.get("incidents_created", len(self.incidents))
             self._response_audit = []
             self.snapshot_created_at = datetime.now(timezone.utc).isoformat()
+
+
+
 
     # ------------------------------------------------------------------
     # Serialization helpers (API projections only, no domain duplication)
@@ -272,8 +309,8 @@ class SOCService:
             return {
                 "status": "ok",
                 "service": "mini-soc-dashboard",
-                "data_mode": "demo",
-                "synthetic_data": True,
+                "data_mode": self.data_mode,
+		"synthetic_data": self.synthetic_data,
                 "persistence": "in-memory",
                 "snapshot_created_at": self.snapshot_created_at,
                 "events_loaded": len(self.events),
@@ -406,7 +443,7 @@ class SOCService:
                 "ioc_catalog_count": len(self.ioc_store.get_all()),
                 "open_incidents": open_incidents,
                 "alerts": alerts_table,
-                "data_mode": "demo",
+                "data_mode": self.data_mode,
             }
 
     # ------------------------------------------------------------------

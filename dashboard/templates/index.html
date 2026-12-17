@@ -4,23 +4,25 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mini SOC — Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <div class="demo-banner" role="status">
-    <span class="demo-banner-icon" aria-hidden="true">!</span>
-    <span>Données de démonstration (logs et IoCs synthétiques)</span>
-  </div>
+  <div id="data-source-banner" class="demo-banner" role="status">
+  <span class="demo-banner-icon" aria-hidden="true">!</span>
+  <span id="data-source-label">Chargement de la source des données...</span>
+</div>
 
   <header class="page-header">
     <div>
       <h1>Mini SOC — Dashboard</h1>
       <p class="subtitle">
-        Analyse du pipeline sur les logs de <code>data/sample-logs/</code>
-        et les IoCs de <code>data/ioc/sample_iocs.json</code>
-      </p>
+  Supervision des événements de sécurité collectés via Wazuh
+  et analyse des alertes avec le moteur Mini SOC.
+</p>
     </div>
     <div class="header-meta">
+      <button type="button" id="refresh-btn" class="btn btn-small" style="margin-right:12px">Actualiser</button>
       <span id="last-updated">Chargement…</span>
     </div>
   </header>

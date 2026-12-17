@@ -270,3 +270,6 @@ desktop.ini
 # Local IDE settings
 .vscode/
 .idea/
+
+# Identifiants Wazuh (ne jamais commiter)
+config/wazuh.json

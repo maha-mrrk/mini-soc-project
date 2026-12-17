@@ -36,6 +36,15 @@ class RansomwareDetector:
     def _get_file_path(event):
         data = event.raw_data or {}
 
+        nested = (
+            data.get("data", {})
+            .get("win", {})
+            .get("eventdata", {})
+            .get("targetFilename")
+        )
+        if nested and nested != "-":
+            return nested
+
         for field in (
             "TargetFilename",
             "FileName",
@@ -75,6 +84,7 @@ class RansomwareDetector:
         for host, records in host_events.items():
             records.sort(key=lambda item: item[0])
             window = []
+            best = None
 
             for timestamp, file_path in records:
                 window.append((timestamp, file_path))
@@ -96,7 +106,7 @@ class RansomwareDetector:
                     len(window) >= self.THRESHOLD
                     and len(distinct_files) >= self.MIN_DISTINCT_FILES
                 ):
-                    alerts.append({
+                    candidate = {
                         "rule_id": self.RULE_ID,
                         "title": "Possible ransomware-like file activity",
                         "severity": "high",
@@ -110,7 +120,14 @@ class RansomwareDetector:
                             f"{len(distinct_files)} distinct files on {host} "
                             f"within {self.WINDOW_SECONDS} seconds."
                         ),
-                    })
-                    break
+                    }
+                    if (
+                        best is None
+                        or candidate["file_events"] > best["file_events"]
+                    ):
+                        best = candidate
+
+            if best:
+                alerts.append(best)
 
         return alerts

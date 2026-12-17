@@ -1,0 +1,7 @@
+{
+  "url": "https://192.168.1.39:9200",
+  "username": "CHANGE_ME",
+  "password": "CHANGE_ME",
+  "agent_id": "001",
+  "verify_ssl": false
+}

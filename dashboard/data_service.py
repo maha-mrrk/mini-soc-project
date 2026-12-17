@@ -52,6 +52,11 @@ RULE_METADATA = {
         "mitre_attack": "T1486",
         "severity": "high",
     },
+    "SOC-007": {
+        "name": "Repeated local login failures",
+        "mitre_attack": "T1110",
+        "severity": "medium",
+    },	
 }
 
 EVENT_FIELDS = {

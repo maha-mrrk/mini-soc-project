@@ -1,4 +1,4 @@
-
+from mini_soc.detection.local_brute_force import LocalBruteForceDetector
 from mini_soc.detection.brute_force import BruteForceDetector
 from mini_soc.detection.privileged_activity import PrivilegedActivityDetector
 from mini_soc.detection.powershell_detector import PowerShellDetector
@@ -16,6 +16,7 @@ class DetectionEngine:
         self.ioc_matcher = ioc_matcher
 
         self.detectors = [
+	    LocalBruteForceDetector(),
             BruteForceDetector(),
    	    PrivilegedActivityDetector(),
             PowerShellDetector(),

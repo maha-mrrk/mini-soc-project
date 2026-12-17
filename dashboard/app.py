@@ -93,6 +93,21 @@ def overview_api():
     return jsonify(data)
 
 
+
+@app.post("/api/refresh")
+def refresh_api():
+    try:
+        service = get_soc_service()
+        service.refresh()
+        return jsonify({
+            "status": "ok",
+            "data": service.get_overview()
+        })
+    except Exception as error:
+        app.logger.exception("Unable to refresh SOC data")
+        return jsonify({"error": str(error)}), 500
+
+
 @app.get("/api/dashboard")
 def dashboard_api():
     try:

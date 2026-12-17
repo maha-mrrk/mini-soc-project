@@ -182,9 +182,9 @@ function renderRules(rules) {
       (rule) => `
         <article class="rule-card">
           <div class="rule-card-header">
-            <span class="rule-id">${escapeHtml(rule.rule_id)}</span>
-            <span class="rule-count">${escapeHtml(rule.count)}</span>
-          </div>
+  <span class="rule-id">${escapeHtml(rule.rule_id)}</span>
+  <span class="rule-count">${Number(rule.count) || 0} </span>
+</div>
           <span class="rule-name">${escapeHtml(rule.name)}</span>
           <div class="rule-meta">
             <span>${escapeHtml(rule.mitre_attack)}</span>
@@ -363,7 +363,18 @@ function renderRulesChart(rules) {
 }
 
 async function loadOverview() {
-  const data = await apiGet("/api/overview");
+  const refreshed = await apiPost("/api/refresh");
+  const data = refreshed.data;
+    const banner = document.getElementById("data-source-banner");
+  const label = document.getElementById("data-source-label");
+
+  if (data.data_mode === "wazuh") {
+    banner.className = "demo-banner wazuh-banner";
+    label.textContent = "Wazuh connecté — événements réels (IoCs de démonstration)";
+  } else {
+    banner.className = "demo-banner";
+    label.textContent = "Données de démonstration — logs et IoCs synthétiques";
+  }
   document.getElementById("kpi-events").textContent = data.events_analyzed;
   document.getElementById("kpi-alerts").textContent = data.alerts_generated;
   document.getElementById("kpi-incidents").textContent = data.open_incident_count;
@@ -941,4 +952,26 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   switchView(window.location.hash.replace(/^#/, "") || "overview");
+});
+
+
+// ---------------------------------------------------------------------
+// Bouton Actualiser (relance la collecte Wazuh + detection)
+// ---------------------------------------------------------------------
+document.addEventListener("DOMContentLoaded", () => {
+  const btn = document.getElementById("refresh-btn");
+  if (!btn) return;
+  btn.addEventListener("click", async () => {
+    if (btn.disabled) return;
+    btn.disabled = true;
+    btn.textContent = "Actualisation...";
+    try {
+      await loadOverview();
+    } catch (err) {
+      console.error("Refresh failed:", err);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Actualiser";
+    }
+  });
 });

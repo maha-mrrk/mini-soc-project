@@ -1,9 +1,8 @@
-
 class PrivilegedGroupDetector:
 
     RULE_ID = "SOC-005"
 
-    GROUP_MEMBERSHIP_EVENTS = ["4728", "4732", "4756"]
+    GROUP_MEMBERSHIP_EVENTS = {"4728", "4732", "4756"}
 
     PRIVILEGED_GROUPS = {
         "administrators",
@@ -26,21 +25,31 @@ class PrivilegedGroupDetector:
                 continue
 
             raw = event.raw_data or {}
+            eventdata = (
+                raw.get("data", {})
+                   .get("win", {})
+                   .get("eventdata", {})
+            )
 
+            # Support both Wazuh nested data and flat events
             group_name = (
-                raw.get("TargetUserName")
+                eventdata.get("targetUserName")
+                or raw.get("TargetUserName")
                 or raw.get("GroupName")
                 or ""
             ).strip()
 
             member = (
-                raw.get("MemberName")
+                eventdata.get("memberName")
+                or raw.get("MemberName")
+                or eventdata.get("memberSid")
                 or raw.get("MemberSid")
                 or "Unknown"
             )
 
             actor = (
-                raw.get("SubjectUserName")
+                eventdata.get("subjectUserName")
+                or raw.get("SubjectUserName")
                 or event.username
                 or "Unknown"
             )
